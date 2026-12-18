@@ -7,6 +7,17 @@ one inline SVG and one stylesheet, with no dependencies and no build step.
 
 **[Watch the video](https://www.youtube.com/watch?v=XF7UVD4OTqU)** · **[Live demo](https://githyperplexed.github.io/chrome-button/)**
 
+## The video and this repo
+
+The video builds the effect against the clock, so it takes shortcuts. It downloads a Chrome
+icon and swaps it in for the SVG half way through by flipping `visibility`, which needs a
+wrapper around both to carry the rotation and scale, and its close is the open played
+backwards.
+
+This repo is the finished version, closer to the real button. The logo is built into the same
+SVG, so there is no second file and no wrapper, and closing carries on forward as Chrome's
+does.
+
 ## Run it
 
 Open `index.html` in a browser and click the button.
@@ -41,17 +52,6 @@ Custom properties on `.chrome-button` in `style.css`:
 | `--rest-scale` | `0.8`     | Size of the three dots, relative to the logo             |
 | `--gap`        | `22`      | Width of the slits and the gap around the centre         |
 | `--ease`       | see file  | The main curve. `--ease-late` has to be redone to match. |
-
-## The video and this repo
-
-The video builds the effect against the clock, so it takes shortcuts. It downloads a Chrome
-icon and swaps it in for the SVG half way through by flipping `visibility`, which needs a
-wrapper around both to carry the rotation and scale, and its close is the open played
-backwards.
-
-This repo is the finished version, closer to the real button. The logo is built into the same
-SVG, so there is no second file and no wrapper, and closing carries on forward as Chrome's
-does.
 
 ## License
 
