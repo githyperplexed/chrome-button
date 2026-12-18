@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Chrome button</title>
+		<link rel="stylesheet" href="./style.css" />
+	</head>
+	<body>
+		<button class="chrome-button" type="button" aria-label="Menu" aria-pressed="false">
+			<!-- Centred on 0 0. Everything is a circle around the origin. -->
+			<svg class="icon" viewBox="-300 -300 600 600" aria-hidden="true">
+				<!-- Three slits that cut the ring into the logo's three legs. -->
+				<mask
+					id="slits"
+					maskUnits="userSpaceOnUse"
+					x="-300"
+					y="-300"
+					width="600"
+					height="600"
+				>
+					<rect x="-300" y="-300" width="600" height="600" fill="white" />
+					<g>
+						<line class="slit" x1="0" y1="100" x2="-240" y2="100" />
+					</g>
+					<g transform="rotate(120)">
+						<line class="slit" x1="0" y1="100" x2="-240" y2="100" />
+					</g>
+					<g transform="rotate(240)">
+						<line class="slit" x1="0" y1="100" x2="-240" y2="100" />
+					</g>
+				</mask>
+
+				<g class="spinner">
+					<!-- First half: the top and bottom dots, which stretch into two bands. -->
+					<!-- pathLength="360" puts dash lengths in degrees. -->
+					<circle class="bands" r="150" pathLength="360" />
+
+					<!-- Second half: a full ring, cut into three legs by the slits. -->
+					<circle class="legs" r="150" mask="url(#slits)" />
+				</g>
+
+				<!-- The middle dot, which grows into the logo's centre. -->
+				<circle class="core" r="50" />
+			</svg>
+		</button>
+
+		<script>
+			const button = document.querySelector(".chrome-button");
+			let turns = 0;
+
+			// Every toggle is another half turn the same way, so odd counts are the logo.
+			button.addEventListener("click", () => {
+				turns += 1;
+				button.style.setProperty("--turns", turns);
+				button.setAttribute("aria-pressed", turns % 2 === 1);
+			});
+		</script>
+	</body>
+</html>

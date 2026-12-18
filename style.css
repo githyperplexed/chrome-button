@@ -1,0 +1,147 @@
+body {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	margin: 0;
+	background-color: #000000;
+}
+
+/* ---------- The button ---------- */
+
+.chrome-button {
+	--color: #e8e8e8;
+	--duration: 300ms;
+
+	/* When the two bands are swapped for the three legs. */
+	--swap: calc(var(--duration) / 2);
+
+	--ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+	/* The second half of --ease as its own curve. Work it out again if --ease changes. */
+	--ease-late: cubic-bezier(0.175, 0.5, 0.35, 1);
+
+	/* Size of the three dots, relative to the finished logo. */
+	--rest-scale: 0.8;
+
+	/* Width of the slits and of the gap around the centre, in SVG units. */
+	--gap: 22;
+
+	/* Half turns made so far. The script adds one on every toggle. */
+	--turns: 0;
+
+	width: min(80vmin, 600px);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background-color: transparent;
+	cursor: pointer;
+}
+
+.chrome-button:hover {
+	background-color: rgb(255 255 255 / 0.12);
+}
+
+.chrome-button:focus-visible {
+	outline: 2px solid var(--color);
+	outline-offset: 4px;
+}
+
+/* ---------- The icon: grows from the dots' size to the logo's ---------- */
+
+.icon {
+	display: block;
+	width: 100%;
+	transform: scale(var(--rest-scale));
+	transition: transform var(--duration) var(--ease);
+}
+
+.chrome-button[aria-pressed="true"] .icon {
+	transform: scale(1);
+}
+
+/* ---------- The middle dot: grows into the logo's centre ---------- */
+
+.core {
+	fill: var(--color);
+	transform-origin: 0 0;
+	transition: transform var(--duration) var(--ease);
+}
+
+/* Its radius is 50. The ring's inner edge is at 100, and it stops one gap short of that. */
+.chrome-button[aria-pressed="true"] .core {
+	transform: scale(calc((100 - var(--gap)) / 50));
+}
+
+/* ---------- The spinner: half a turn on every toggle, always the same way ---------- */
+
+/* Closing carries on forward instead of rewinding, because the angle only ever goes down. */
+.spinner {
+	transform-origin: 0 0;
+	transform: rotate(calc(var(--turns) * -180deg));
+	transition: transform var(--duration) var(--ease);
+}
+
+/* ---------- The bands: two dots that stretch into two arcs ---------- */
+
+/*
+ * One circle draws both. A dash and its gap add up to 180, half the ring, so the pattern
+ * repeats on the opposite side. A zero-length dash with round caps is a dot. The offset is
+ * the negative of the angle a dash starts at, clockwise from 3 o'clock: 270 is the top.
+ *
+ * The timing here is for the way back, where the bands shrink after the swap. They shrink
+ * at the pace the spinner turns (--ease-late), so each band's front end holds still while
+ * its back end catches up.
+ */
+.bands {
+	fill: none;
+	stroke: var(--color);
+	stroke-width: 100;
+	stroke-linecap: round;
+	stroke-dasharray: 0 180;
+	stroke-dashoffset: -270;
+	transition:
+		stroke-dasharray calc(var(--duration) - var(--swap)) var(--ease-late) var(--swap),
+		stroke-dashoffset calc(var(--duration) - var(--swap)) var(--ease-late) var(--swap),
+		visibility 0s linear var(--swap);
+}
+
+/* Each dot reaches 90 degrees back and 40 forward: a 130 degree band, whole by the swap. */
+.chrome-button[aria-pressed="true"] .bands {
+	stroke-dasharray: 130 50;
+	stroke-dashoffset: -180;
+	visibility: hidden;
+	transition:
+		stroke-dasharray var(--swap) ease-in,
+		stroke-dashoffset var(--swap) ease-in,
+		visibility 0s linear var(--swap);
+}
+
+/* ---------- The legs: the finished ring, swapped in for the bands ---------- */
+
+/* Visibility has a delay and no duration, so the swap lands in a single frame. */
+.legs {
+	fill: none;
+	stroke: var(--color);
+	stroke-width: 100;
+	visibility: hidden;
+	transition: visibility 0s linear var(--swap);
+}
+
+.chrome-button[aria-pressed="true"] .legs {
+	visibility: visible;
+}
+
+/* Each slit is drawn along the ring's inner edge, then moved in by half its width. */
+.slit {
+	stroke: black;
+	stroke-width: calc(var(--gap) * 1px);
+	translate: 0 calc(var(--gap) * -0.5px);
+}
+
+/* ---------- Reduced motion: change state with no animation ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.chrome-button {
+		--duration: 0ms;
+	}
+}
